@@ -1,0 +1,6 @@
+{
+  "name": "OddCoop - Local Device Buyback Co-Op (OddCoop.com)",
+  "description": "OddCoop (OddCoop.com) multi-tenant local device buyback network with same-day doorstep pickups, Salt Lake City pilot program, partner portals, driver verification, and admin staging controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

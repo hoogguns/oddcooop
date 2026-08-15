@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create, update: if isOwner(userId);
+      allow delete: if false;
+    }
+
+    match /orders/{orderId} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if isSignedIn();
+      allow delete: if false;
+    }
+
+    match /coops/{coopId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    match /drivers/{driverId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    match /leads/{leadId} {
+      allow create: if true;
+      allow read, update, delete: if isSignedIn();
+    }
+
+    match /devices/{deviceId} {
+      allow read: if true;
+      allow write: if true;
+    }
+  }
+}

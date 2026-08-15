@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "users": {
+      "title": "User",
+      "description": "Registered user accounts (sellers, store owners, drivers, admins)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "phone": { "type": "string" },
+        "company": { "type": "string" },
+        "coop_id": { "type": "string" },
+        "wallet_balance": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["email", "role"]
+    },
+    "orders": {
+      "title": "Order",
+      "description": "Trade-in and recommerce doorstep delivery/inspection orders",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "order_number": { "type": "string" },
+        "seller_name": { "type": "string" },
+        "seller_email": { "type": "string" },
+        "seller_phone": { "type": "string" },
+        "coop_id": { "type": "string" },
+        "device_category": { "type": "string" },
+        "model_name": { "type": "string" },
+        "quoted_amount": { "type": "number" },
+        "final_payout_amount": { "type": "number" },
+        "status": { "type": "string" },
+        "pickup_address": { "type": "string" },
+        "pickup_zip": { "type": "string" },
+        "pickup_time_slot": { "type": "string" },
+        "assigned_driver_id": { "type": "string" },
+        "mismatch_flagged": { "type": "boolean" },
+        "imei": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["order_number", "coop_id", "status"]
+    },
+    "coops": {
+      "title": "Co-Op Partner Store",
+      "description": "Regional recommerce hub co-ops operating local corridors",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "market": { "type": "string" },
+        "hub_zip": { "type": "string" },
+        "owner_email": { "type": "string" },
+        "service_radius_miles": { "type": "number" },
+        "custom_subdomain": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["name", "code", "hub_zip"]
+    },
+    "drivers": {
+      "title": "Courier Driver",
+      "description": "Doorstep inspection and payment couriers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "coop_id": { "type": "string" },
+        "active": { "type": "boolean" },
+        "vehicle_type": { "type": "string" },
+        "current_lat": { "type": "number" },
+        "current_lng": { "type": "number" }
+      },
+      "required": ["name", "email", "coop_id"]
+    },
+    "leads": {
+      "title": "Lead",
+      "description": "Seller or partner inquiry contacts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "zip": { "type": "string" },
+        "type": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["email", "type"]
+    },
+    "devices": {
+      "title": "Device Model Catalog",
+      "description": "Catalog of trade-in smartphone and tablet models from 2021 to iPhone 17 & Galaxy S27",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "model": { "type": "string" },
+        "brand": { "type": "string" },
+        "series": { "type": "string" },
+        "release_year": { "type": "number" },
+        "category": { "type": "string" },
+        "base_value": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["model", "brand", "series", "release_year"]
+    }
+  },
+  "firestore": {
+    "/devices/{deviceId}": {
+      "schema": "devices",
+      "description": "Bulk-seeded device model catalog from 2021 to iPhone 17 and Galaxy S27"
+    }
+  }
+}
