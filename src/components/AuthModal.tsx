@@ -74,17 +74,44 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleQuickDemo = (demoRole: 'partner' | 'driver' | 'admin') => {
+  const handleQuickDemo = async (demoRole: 'partner' | 'driver' | 'admin') => {
     setRole(demoRole);
-    if (demoRole === 'partner') {
-      setEmail('partner@atxbuyback.com');
-      setPassword('partner123');
-    } else if (demoRole === 'driver') {
-      setEmail('driver@oddcoop.com');
-      setPassword('driver123');
-    } else {
-      setEmail('');
-      setPassword('');
+    setError('');
+    setLoading(true);
+
+    const userTypedEmail = email.trim();
+    const userTypedPass = password.trim();
+
+    let demoEmail = userTypedEmail;
+    let demoPass = userTypedPass || 'pass123';
+
+    if (!demoEmail) {
+      if (demoRole === 'partner') {
+        demoEmail = 'partner@atxbuyback.com';
+        demoPass = 'partner123';
+      } else if (demoRole === 'driver') {
+        demoEmail = 'driver@oddcoop.com';
+        demoPass = 'driver123';
+      } else if (demoRole === 'admin') {
+        demoEmail = 'admin@oddcoop.com';
+        demoPass = 'admin123';
+      }
+    }
+
+    setEmail(demoEmail);
+    setPassword(demoPass);
+
+    try {
+      const res = await loginUser(demoEmail, demoPass, demoRole);
+      toast.success(`Welcome back, ${res.user?.name || res.user?.email || demoRole.toUpperCase()}!`, '1-Click Signed In');
+      onSuccess(res.user, res.token);
+      onClose();
+    } catch (err: any) {
+      const msg = err.message || '1-Click login failed';
+      setError(msg);
+      toast.error(msg, 'Authentication Failed');
+    } finally {
+      setLoading(false);
     }
   };
 
