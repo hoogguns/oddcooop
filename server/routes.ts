@@ -54,7 +54,7 @@ import { neon } from '@neondatabase/serverless';
 import { isPlaceholderUrl } from './db.js';
 
 // 1. HEALTH CHECK & DATABASE DIAGNOSTICS
-router.get('/api/diagnostics/db-test', async (_req: Request, res: Response) => {
+router.get('/diagnostics/db-test', async (_req: Request, res: Response) => {
   const dbUrl = process.env.DATABASE_URL;
   const isPlaceholder = isPlaceholderUrl(dbUrl);
   if (!dbUrl || isPlaceholder) {
@@ -92,8 +92,8 @@ router.get('/api/diagnostics/db-test', async (_req: Request, res: Response) => {
   }
 });
 
-router.get('/api/db-check', async (req: Request, res: Response) => {
-  return (router as any).handle({ ...req, url: '/api/diagnostics/db-test' }, res);
+router.get('/db-check', async (req: Request, res: Response) => {
+  return (router as any).handle({ ...req, url: '/diagnostics/db-test' }, res);
 });
 
 router.get('/health', async (_req: Request, res: Response) => {
