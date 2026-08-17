@@ -51,7 +51,17 @@ function authenticate(req: Request, res: Response, next: Function) {
 import fs from 'fs';
 import path from 'path';
 import { neon } from '@neondatabase/serverless';
-import { isPlaceholderUrl } from './db.js';
+import { isPlaceholderUrl, initDbSchema, enableSql, ensureSchema } from './db.js';
+
+// Ensure DB schema is ready before processing API requests that might need it
+router.use((req, res, next) => {
+  ensureSchema()
+    .then(() => next())
+    .catch((err) => {
+      console.error('Schema initialization failed:', err);
+      next(); // Proceed anyway, fallback mode will handle it
+    });
+});
 
 // 1. HEALTH CHECK & DATABASE DIAGNOSTICS
 router.get('/diagnostics/db-test', async (_req: Request, res: Response) => {
@@ -194,8 +204,18 @@ router.post('/admin/save-db-url', async (req: Request, res: Response) => {
     const testSql = neon(cleanUrl);
     await testSql`SELECT 1`;
 
-    // 2. Set in memory
+    // 2. Set in memory and initialize schema
     process.env.DATABASE_URL = cleanUrl;
+    enableSql();
+    
+    try {
+      await initDbSchema();
+    } catch (schemaErr) {
+      console.error('Failed to initialize schema:', schemaErr);
+      return res.status(500).json({
+        error: `Database connected, but failed to create tables: ${schemaErr}`
+      });
+    }
 
     // 3. Persist to .env and .env.local files if writable
     const envPath = path.join(process.cwd(), '.env');
@@ -212,12 +232,18 @@ router.post('/admin/save-db-url', async (req: Request, res: Response) => {
       envContent += `\nDATABASE_URL=${cleanUrl}\n`;
     }
 
-    fs.writeFileSync(envPath, envContent, 'utf8');
-    fs.writeFileSync(envLocalPath, `DATABASE_URL=${cleanUrl}\n`, 'utf8');
+    let fsWarning: string | null = null;
+    try {
+      fs.writeFileSync(envPath, envContent, 'utf8');
+      fs.writeFileSync(envLocalPath, `DATABASE_URL=${cleanUrl}\n`, 'utf8');
+    } catch (fsErr) {
+      console.warn('Could not write to .env file (read-only filesystem, e.g. Vercel). Using memory for this session.');
+      fsWarning = 'Note: Vercel/Serverless environment detected. Please ensure DATABASE_URL is also added to your hosting Dashboard Environment Variables.';
+    }
 
     return res.json({
       success: true,
-      message: 'Real DATABASE_URL successfully verified and saved to process environment and .env configuration!',
+      message: fsWarning || 'Real DATABASE_URL successfully verified and saved to process environment and .env configuration!',
       database_url: cleanUrl
     });
   } catch (err: any) {

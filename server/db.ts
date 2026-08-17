@@ -53,10 +53,15 @@ export function isPlaceholderUrl(urlStr?: string): boolean {
   return false;
 }
 
+export function enableSql() {
+  sqlDisabled = false;
+  dbWarned = false;
+}
+
 function disableSql(err?: any) {
   sqlDisabled = true;
   if (!dbWarned) {
-    const url = process.env.DATABASE_URL;
+    const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
     if (!url) {
       console.warn('⚠️  [OddCoop DB Notice] DATABASE_URL environment variable is missing.');
       console.warn('   → Operating in local in-memory fallback mode.');
@@ -73,7 +78,7 @@ function disableSql(err?: any) {
 
 function getSql() {
   if (sqlDisabled) return null;
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (!url || isPlaceholderUrl(url)) {
     disableSql();
     return null;
@@ -86,7 +91,22 @@ function getSql() {
   }
 }
 
-async function initDbSchema() {
+let schemaInitialized = false;
+let schemaPromise: Promise<void> | null = null;
+
+export async function ensureSchema() {
+  if (schemaInitialized || sqlDisabled) return;
+  if (!schemaPromise) {
+    schemaPromise = initDbSchema().then(() => {
+      schemaInitialized = true;
+    }).catch(e => {
+      disableSql(e);
+    });
+  }
+  await schemaPromise;
+}
+
+export async function initDbSchema() {
   const sql = getSql();
   if (!sql) return;
   try {
@@ -367,8 +387,7 @@ async function initDbSchema() {
   }
 }
 
-// Attempt schema setup asynchronously
-initDbSchema().catch(() => disableSql());
+// Schema is now initialized on-demand via ensureSchema()
 
 const DEFAULT_SAAS_CONFIG: SaasConfig = {
   billing_enabled: false,
