@@ -35,4 +35,15 @@ app.use((req, res, next) => {
 app.use('/api', apiRouter);
 app.use('/', apiRouter);
 
+// Catch-all 404 handler to ensure JSON response instead of Express HTML default
+app.use((req, res) => {
+  res.status(404).json({ error: 'API Endpoint Not Found', path: req.url });
+});
+
+// Global error handler to ensure JSON response for unhandled errors
+app.use((err: any, req: any, res: any, next: any) => {
+  console.error('Unhandled API Error:', err);
+  res.status(500).json({ error: err.message || 'Internal Server Error' });
+});
+
 export default app;
