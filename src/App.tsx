@@ -1,4 +1,5 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { useToast } from './context/ToastContext.js';
 import { Tenant, AuthUser, Order } from './types.js';
 import { Navbar } from './components/Navbar.js';
@@ -504,6 +505,7 @@ export default function App() {
           </div>
         </div>
       )}
+      <Analytics />
     </div>
   );
 }
